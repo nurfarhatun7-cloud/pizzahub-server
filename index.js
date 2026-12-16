@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { getDb } = require("./db");
+const { verifyToken, requireRole } = require("./middleware/auth");
 
 const app = express();
 
@@ -22,7 +23,23 @@ app.get("/health", async (req, res) => {
   }
 });
 
+app.get("/api/me", verifyToken, (req, res) => {
+  res.json({ user: req.user });
+});
+
+app.get("/api/admin/ping", verifyToken, requireRole("admin"), (req, res) => {
+  res.json({ message: "Hello admin" });
+});
+
+app.use("/api/menu-items", require("./routes/menu"));
+
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
+
 const port = process.env.PORT || 5000;
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });
+
+module.exports = app;
