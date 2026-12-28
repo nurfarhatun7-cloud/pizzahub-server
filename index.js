@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { getDb } = require("./db");
-const { verifyToken, requireRole } = require("./middleware/auth");
+const { verifyToken } = require("./middleware/auth");
 
 const app = express();
 
@@ -28,6 +28,7 @@ app.get("/api/me", verifyToken, (req, res) => {
 });
 
 app.use("/api/menu-items", require("./routes/menu"));
+app.use("/api/orders", require("./routes/orders"));
 app.use("/api/admin", require("./routes/admin"));
 
 app.use((req, res) => {
