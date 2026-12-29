@@ -28,6 +28,7 @@ app.get("/api/me", verifyToken, (req, res) => {
 });
 
 app.use("/api/menu-items", require("./routes/menu"));
+app.use("/api/featured", require("./routes/featured"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/admin", require("./routes/admin"));
 
