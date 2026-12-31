@@ -6,8 +6,28 @@ const { verifyToken } = require("./middleware/auth");
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
-app.use(express.json());
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((url) => url.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: true,
+  })
+);
+
+app.use(
+  express.json({
+    verify: (req, res, buffer) => {
+      req.rawBody = buffer;
+    },
+  })
+);
 
 app.get("/", (req, res) => {
   res.send("PizzaHub server is running");
@@ -31,6 +51,8 @@ app.use("/api/menu-items", require("./routes/menu"));
 app.use("/api/featured", require("./routes/featured"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/admin", require("./routes/admin"));
+app.use("/api/subscription", require("./routes/subscription"));
+app.use("/api/stripe/webhook", require("./routes/stripe-webhook"));
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
